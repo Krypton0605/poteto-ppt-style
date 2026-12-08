@@ -16,11 +16,15 @@ Usage (portable; this file lives at <repo>/scripts/pptx_helpers.py):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from pptx_helpers import *
 
-    prs, S = new_deck(watermark="@krypton")
+    prs, S = new_deck(watermark="@yourname")
     s = S(footer="an honest aside goes here")
     title(s, "write the conclusion as the title")
     ...
     prs.save("deck.pptx")
+
+Watermark: new_deck(watermark=...) prints a small pink handle at the
+bottom right of every slide. It defaults to the placeholder "@yourname";
+pass your own handle, e.g. new_deck(watermark="@krypton").
 
 Digit rule: Patrick Hand draws the digit 7 like a tau. Pass latin=EA to
 text(), title() or box_text() for any run where digits sit next to Chinese,
@@ -30,7 +34,7 @@ from pptx import Presentation
 from pptx.util import Inches, Pt
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
 from pptx.oxml.ns import qn
 
 CREAM = RGBColor(0xFE, 0xFC, 0xF4)
@@ -63,8 +67,12 @@ def set_font(run, size, color=BLACK, bold=False, latin=LATIN):
     ea.set('typeface', EA)
 
 
-def new_deck(watermark="@krypton"):
-    """Return (prs, slide_factory). slide_factory(footer=None) adds a slide."""
+def new_deck(watermark="@yourname"):
+    """Return (prs, slide_factory). slide_factory(footer=None) adds a slide.
+
+    The watermark defaults to the placeholder "@yourname"; pass your own
+    handle so published decks carry the right name.
+    """
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -136,3 +144,89 @@ def box_text(sh, txt, size, color=BLACK, align=PP_ALIGN.CENTER, latin=LATIN):
 
 def arrow_down(s, cx, y, color=BLACK):
     text(s, cx - 0.3, y, 0.6, 0.5, "↓", 26, color, PP_ALIGN.CENTER)
+
+
+def _baseline(s, x, y, w, color=GRAY):
+    ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x), Inches(y),
+                                Inches(x + w), Inches(y))
+    ln.line.color.rgb = color
+    ln.line.width = Pt(1.25)
+    ln.shadow.inherit = False
+    return ln
+
+
+def bar_chart(s, data, x, y, w, h, color=BLUE, max_v=None, value_fmt="{:g}",
+              label_size=17, value_size=19):
+    """Hand-style bar chart: outline-only bars, no gridlines, direct labels.
+
+    data is a list of (label, value). (x, y, w, h) is the whole chart box in
+    inches, including room for the value labels above the bars and the
+    category labels under the baseline. Values render in the EA face so
+    digits avoid the Patrick Hand tau-shaped 7.
+    """
+    if not data:
+        return
+    top = y + 0.5            # room for value labels
+    base = y + h - 0.5       # baseline; category labels go below it
+    plot_h = base - top
+    if max_v is None:
+        max_v = max(v for _, v in data)
+    slot = w / len(data)
+    bar_w = min(0.95, slot * 0.52)
+    _baseline(s, x, base, w)
+    for i, (label, v) in enumerate(data):
+        cx = x + slot * i + slot / 2
+        bh = plot_h * (v / max_v) if max_v else 0
+        sh = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx - bar_w / 2),
+                                Inches(base - bh), Inches(bar_w), Inches(bh))
+        sh.fill.background()
+        sh.line.color.rgb = color
+        sh.line.width = Pt(2.0)
+        sh.shadow.inherit = False
+        text(s, cx - slot / 2, base - bh - 0.48, slot, 0.4,
+             value_fmt.format(v), value_size, BLACK, PP_ALIGN.CENTER,
+             latin=EA)
+        text(s, cx - slot / 2, base + 0.08, slot, 0.4, str(label),
+             label_size, BLACK, PP_ALIGN.CENTER)
+
+
+def line_chart(s, data, x, y, w, h, color=PINK, max_v=None, min_v=0,
+               value_fmt="{:g}", label_size=17, value_size=19):
+    """Hand-style line chart: thin line, dot markers, values labelled.
+
+    data is a list of (label, value), drawn left to right. No gridlines and
+    no axis box, just a thin baseline, like bar_chart.
+    """
+    if not data:
+        return
+    top = y + 0.5
+    base = y + h - 0.5
+    plot_h = base - top
+    if max_v is None:
+        max_v = max(v for _, v in data)
+    span = (max_v - min_v) or 1
+    step = w / len(data)
+    pts = []
+    for i, (label, v) in enumerate(data):
+        cx = x + step * i + step / 2
+        cy = base - plot_h * ((v - min_v) / span)
+        pts.append((cx, cy))
+    _baseline(s, x, base, w)
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        ln = s.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x1),
+                                    Inches(y1), Inches(x2), Inches(y2))
+        ln.line.color.rgb = color
+        ln.line.width = Pt(2.25)
+        ln.shadow.inherit = False
+    for (cx, cy), (label, v) in zip(pts, data):
+        d = 0.1
+        dot = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - d / 2),
+                                 Inches(cy - d / 2), Inches(d), Inches(d))
+        dot.fill.solid()
+        dot.fill.fore_color.rgb = color
+        dot.line.fill.background()
+        dot.shadow.inherit = False
+        text(s, cx - step / 2, cy - 0.52, step, 0.4, value_fmt.format(v),
+             value_size, BLACK, PP_ALIGN.CENTER, latin=EA)
+        text(s, cx - step / 2, base + 0.08, step, 0.4, str(label),
+             label_size, BLACK, PP_ALIGN.CENTER)

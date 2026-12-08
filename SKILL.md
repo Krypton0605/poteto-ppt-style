@@ -6,6 +6,8 @@
 
 - Copy the look of poteto (Lauren Tan) from her talk All Code Is Slop (Except Mine), with a warm cream paper background, handwritten rounded type, black text and pink as the one accent color.
 
+- This skill is an unofficial style study of poteto's talk slides. It is not her work, and it is not affiliated with or endorsed by her.
+
 - Use low saturation pastel blue, green, orange and purple only as thin outlines on boxes and charts, at most two colors on one slide.
 
 - Write every slide title as a full conclusion sentence rather than a topic label, and keep one point per slide with generous white space.
@@ -14,7 +16,7 @@
 
 - Show bad numbers alongside good ones when data appears, and close the slide with one candid footnote line instead of hiding the weakness.
 
-- Keep a fixed personal watermark in pink at the bottom right of every slide, which is @krypton for Krypton's decks.
+- Keep a fixed personal watermark in pink at the bottom right of every slide. The helpers default to the placeholder @yourname, so always pass the deck owner's own handle, which is @krypton for Krypton's decks.
 
 ## Set up the fonts and tools
 
@@ -30,7 +32,7 @@
 
 - Start from the source material the user gave and extract the claims first, then turn each claim into one slide with its title written as the conclusion.
 
-- Draw diagrams with rounded rectangles, thin pastel outlines and simple arrows, and redraw charts in the same hand style with no gridlines, no filled bars and numbers labeled directly beside the marks.
+- Draw diagrams with rounded rectangles, thin pastel outlines and simple arrows, and redraw charts in the same hand style with no gridlines, no filled bars and numbers labeled directly beside the marks. Use the bar_chart and line_chart helpers for bar and line data instead of python-pptx's built-in chart types, which cannot match the hand style.
 
 - Order the deck as a hook cover, one framework slide, evidence and data slides, one honest status slide that pairs done with not yet done, and a short next steps close.
 

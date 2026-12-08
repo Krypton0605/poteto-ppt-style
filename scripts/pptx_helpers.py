@@ -24,7 +24,7 @@ Usage (portable; this file lives at <repo>/scripts/pptx_helpers.py):
 
 Watermark: new_deck(watermark=...) prints a small pink handle at the
 bottom right of every slide. It defaults to the placeholder "@yourname";
-pass your own handle, e.g. new_deck(watermark="@krypton").
+pass your own handle, e.g. new_deck(watermark="@you").
 
 Digit rule: Patrick Hand draws the digit 7 like a tau. Pass latin=EA to
 text(), title() or box_text() for any run where digits sit next to Chinese,
@@ -206,16 +206,33 @@ def line_chart(s, data, x, y, w, h, color=PINK, max_v=None, min_v=0,
                value_fmt="{:g}", label_size=17, value_size=19):
     """Hand-style line chart: thin line, dot markers, values labelled.
 
-    data is a list of (label, value), drawn left to right. No gridlines and
-    no axis box, just a thin baseline, like bar_chart.
+    data is a list of (label, value), drawn left to right. Non-negative
+    values only; a negative value raises ValueError, as with bar_chart.
+    min_v defaults to 0 and must be non-negative. No gridlines and no axis
+    box, just a thin baseline. Values render in the EA face so digits avoid
+    the Patrick Hand tau-shaped 7.
     """
     if not data:
         return
+    for _, v in data:
+        if v < 0:
+            raise ValueError(
+                f"line_chart accepts non-negative values only, got {v}"
+            )
+    if min_v < 0:
+        raise ValueError(
+            f"line_chart min_v must be non-negative, got {min_v}"
+        )
     top = y + 0.5
     base = y + h - 0.5
     plot_h = base - top
     if max_v is None:
         max_v = max(v for _, v in data)
+    if max_v < 0 or (max_v <= min_v and any(v > min_v for _, v in data)):
+        raise ValueError(
+            "line_chart max_v must be greater than min_v to scale these values, "
+            f"got max_v={max_v}, min_v={min_v}"
+        )
     span = (max_v - min_v) or 1
     step = w / len(data)
     pts = []

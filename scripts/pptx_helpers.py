@@ -159,30 +159,42 @@ def bar_chart(s, data, x, y, w, h, color=BLUE, max_v=None, value_fmt="{:g}",
               label_size=17, value_size=19):
     """Hand-style bar chart: outline-only bars, no gridlines, direct labels.
 
-    data is a list of (label, value). (x, y, w, h) is the whole chart box in
-    inches, including room for the value labels above the bars and the
-    category labels under the baseline. Values render in the EA face so
-    digits avoid the Patrick Hand tau-shaped 7.
+    data is a list of (label, value). Non-negative values only; a negative
+    value raises ValueError. All-zero data draws the baseline and labels and
+    skips the bar body. (x, y, w, h) is the whole chart box in inches,
+    including room for the value labels above the bars and the category
+    labels under the baseline. Values render in the EA face so digits avoid
+    the Patrick Hand tau-shaped 7.
     """
     if not data:
         return
+    for _, v in data:
+        if v < 0:
+            raise ValueError(
+                f"bar_chart accepts non-negative values only, got {v}"
+            )
     top = y + 0.5            # room for value labels
     base = y + h - 0.5       # baseline; category labels go below it
     plot_h = base - top
     if max_v is None:
         max_v = max(v for _, v in data)
+    if max_v < 0 or (max_v == 0 and any(v > 0 for _, v in data)):
+        raise ValueError(
+            f"bar_chart max_v must be positive to scale these values, got {max_v}"
+        )
     slot = w / len(data)
     bar_w = min(0.95, slot * 0.52)
     _baseline(s, x, base, w)
     for i, (label, v) in enumerate(data):
         cx = x + slot * i + slot / 2
         bh = plot_h * (v / max_v) if max_v else 0
-        sh = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx - bar_w / 2),
-                                Inches(base - bh), Inches(bar_w), Inches(bh))
-        sh.fill.background()
-        sh.line.color.rgb = color
-        sh.line.width = Pt(2.0)
-        sh.shadow.inherit = False
+        if bh:
+            sh = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx - bar_w / 2),
+                                    Inches(base - bh), Inches(bar_w), Inches(bh))
+            sh.fill.background()
+            sh.line.color.rgb = color
+            sh.line.width = Pt(2.0)
+            sh.shadow.inherit = False
         text(s, cx - slot / 2, base - bh - 0.48, slot, 0.4,
              value_fmt.format(v), value_size, BLACK, PP_ALIGN.CENTER,
              latin=EA)

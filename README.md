@@ -1,6 +1,6 @@
 # poteto-ppt-style
 
-A Muse skill for building presentation decks in the style of poteto (Lauren Tan)'s talk slides: cream paper background, handwritten rounded fonts, conclusion-sentence titles, one point per slide, hand-drawn style charts and honest footnote asides.
+An AI-agent skill by Krypton for building presentation decks in the style of poteto (Lauren Tan)'s talk slides: cream paper background, handwritten rounded fonts, conclusion-sentence titles, one point per slide, hand-drawn style charts and honest footnote asides.
 
 > Unofficial style study. This repository is not the work of Lauren Tan, and it is not affiliated with or endorsed by her.
 
@@ -15,7 +15,7 @@ A Muse skill for building presentation decks in the style of poteto (Lauren Tan)
 
 ## Fonts
 
-Both fonts are free and are referenced by name, not bundled:
+Both fonts are free, referenced by name, and not bundled. Patrick Hand and ZCOOL KuaiLe are each under the SIL Open Font License 1.1:
 
 - ZCOOL KuaiLe （站酷快乐体） for Chinese text
 - Patrick Hand for Latin text
@@ -34,4 +34,4 @@ Every slide carries a small pink watermark at the bottom right. The helpers defa
 
 ## License
 
-MIT, see `LICENSE`. The license covers this repository's code and text only. The talk and its slides belong to Lauren Tan and are not part of this repository. The two fonts are referenced by name and remain under their own licenses.
+MIT, see `LICENSE`. The license covers this repository's code and text only. The talk and its slides belong to Lauren Tan and are not part of this repository. Patrick Hand and ZCOOL KuaiLe are not bundled; each remains under the SIL Open Font License 1.1.

@@ -2,7 +2,7 @@
 
 ## Know the style
 
-- Read the full style breakdown in [the style notes](references/style-notes.md) before building, and follow the checklist at its end when the deck is for Krypton.
+- Read the full style breakdown in [the style notes](references/style-notes.md) before building, and follow the checklist at its end for your decks.
 
 - Copy the look of poteto (Lauren Tan) from her talk All Code Is Slop (Except Mine), with a warm cream paper background, handwritten rounded type, black text and pink as the one accent color.
 
@@ -16,11 +16,11 @@
 
 - Show bad numbers alongside good ones when data appears, and close the slide with one candid footnote line instead of hiding the weakness.
 
-- Keep a fixed personal watermark in pink at the bottom right of every slide. The helpers default to the placeholder @yourname, so always pass the deck owner's own handle, which is @krypton for Krypton's decks.
+- Keep a fixed personal watermark in pink at the bottom right of every slide. The helpers default to the placeholder @yourname. Replace @yourname with the deck owner's own handle, for example `new_deck(watermark="@you")`.
 
 ## Set up the fonts and tools
 
-- Use Patrick Hand for Latin text and ZCOOL KuaiLe for Chinese text, both free fonts, and set both typefaces on every run because python-pptx only sets the Latin face by default.
+- Use Patrick Hand for Latin text and ZCOOL KuaiLe for Chinese text. Both are free, not bundled, and licensed under the SIL Open Font License 1.1. Set both typefaces on every run because python-pptx only sets the Latin face by default.
 
 - Check the fonts with `fc-list` and install any missing one into ~/.fonts from the Google Fonts sources at https://github.com/google/fonts/raw/main/ofl/patrickhand/PatrickHand-Regular.ttf and https://github.com/google/fonts/raw/main/ofl/zcoolkuaile/ZCOOLKuaiLe-Regular.ttf, then run `fc-cache -f`.
 
@@ -34,7 +34,7 @@
 
 - Start from the source material the user gave and extract the claims first, then turn each claim into one slide with its title written as the conclusion.
 
-- Draw diagrams with rounded rectangles, thin pastel outlines and simple arrows, and redraw charts in the same hand style with no gridlines, no filled bars and numbers labeled directly beside the marks. Use the bar_chart and line_chart helpers for bar and line data instead of python-pptx's built-in chart types, which cannot match the hand style.
+- Draw diagrams with rounded rectangles, thin pastel outlines and simple arrows, and redraw charts in the same hand style with no gridlines, no filled bars and numbers labeled directly beside the marks. Use the bar_chart and line_chart helpers for bar and line data instead of python-pptx's built-in chart types, which cannot match the hand style. Both helpers accept non-negative values only and raise ValueError on a negative.
 
 - Order the deck as a hook cover, one framework slide, evidence and data slides, one honest status slide that pairs done with not yet done, and a short next steps close.
 
@@ -50,10 +50,4 @@
 
 - Deliver the PPTX together with the rendered PDF, because the PDF shows the true look even on a machine that lacks the two fonts.
 
-- Tell the user which fonts the deck uses and that both are free to install, so the PPTX also renders correctly when opened elsewhere.
-
-## Available connectors
-
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
-
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- Tell the user which fonts the deck uses and that both are free to install under the SIL Open Font License 1.1, so the PPTX also renders correctly when opened elsewhere.

@@ -21,7 +21,8 @@ OUT = Path(__file__).resolve().parent / "example-deck.pptx"
 
 
 def main():
-    prs, new_slide = new_deck(watermark="@krypton")
+    # Placeholder watermark: replace "@yourname" with your own handle.
+    prs, new_slide = new_deck(watermark="@yourname")
 
     slide = new_slide(footer="smoke check: cream background, footnote, watermark")
     title(slide, "the helpers write a deck without a local font install")

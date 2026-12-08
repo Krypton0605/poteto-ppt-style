@@ -5,9 +5,15 @@ Latin, ZCOOL KuaiLe for East Asian text), black text, pink accent, pastel
 outline boxes, one point per slide, conclusion titles, footnote asides and a
 fixed watermark in the bottom right corner.
 
-Usage:
+Usage (portable; this file lives at <repo>/scripts/pptx_helpers.py):
+
     import sys
-    sys.path.insert(0, "/home/hatch/workspace/custom-skills/poteto_ppt_style/scripts")
+    from pathlib import Path
+
+    # Caller sits next to this file (see scripts/example_deck.py).
+    # From another directory under the repo root, point at scripts/ instead:
+    #   sys.path.insert(0, str(Path(__file__).resolve().parents[N] / "scripts"))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from pptx_helpers import *
 
     prs, S = new_deck(watermark="@krypton")

@@ -1,6 +1,6 @@
 # poteto（Lauren Tan / 土豆姐）PPT 风格笔记
 
-来源：她的演讲《All Code Is Slop (Except Mine)》（AI Engineer Code Summit，2026-11-14 发布，约 17 分钟，YouTube 视频号 O_zcc6Xl12g）及该演讲的幻灯片图（16 页，存于本目录 slides/）。2026-12-08 由 Muse 整理，供 Krypton 后续 PPT 工作参考。
+来源：她的演讲《All Code Is Slop (Except Mine)》（AI Engineer Code Summit，2026-11-14 发布，约 17 分钟，YouTube 视频号 O_zcc6Xl12g）。该演讲约 16 页幻灯片，图片未收录在本仓库。2026-12-08 由 Muse 整理，供 Krypton 后续 PPT 工作参考。
 
 ## 一句话概括
 

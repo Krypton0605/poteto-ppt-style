@@ -1,0 +1,5 @@
+name: "poteto_ppt_style"
+title: "Poteto-Style PPT"
+description: "Build presentation decks in poteto (Lauren Tan)'s hand-drawn style, with the cream paper background, handwritten fonts, conclusion titles and honest footnotes, using python-pptx plus a rendered PDF preview."
+category: "Work and knowledge"
+include_in_prompt: true

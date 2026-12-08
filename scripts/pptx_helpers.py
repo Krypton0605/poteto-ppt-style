@@ -1,0 +1,132 @@
+"""Helpers for building poteto-style decks with python-pptx.
+
+Style: cream paper background, handwritten rounded fonts (Patrick Hand for
+Latin, ZCOOL KuaiLe for East Asian text), black text, pink accent, pastel
+outline boxes, one point per slide, conclusion titles, footnote asides and a
+fixed watermark in the bottom right corner.
+
+Usage:
+    import sys
+    sys.path.insert(0, "/home/hatch/workspace/custom-skills/poteto_ppt_style/scripts")
+    from pptx_helpers import *
+
+    prs, S = new_deck(watermark="@krypton")
+    s = S(footer="an honest aside goes here")
+    title(s, "write the conclusion as the title")
+    ...
+    prs.save("deck.pptx")
+
+Digit rule: Patrick Hand draws the digit 7 like a tau. Pass latin=EA to
+text(), title() or box_text() for any run where digits sit next to Chinese,
+so digits render in ZCOOL KuaiLe instead.
+"""
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.oxml.ns import qn
+
+CREAM = RGBColor(0xFE, 0xFC, 0xF4)
+BLACK = RGBColor(0x22, 0x22, 0x22)
+PINK = RGBColor(0xE5, 0x7C, 0xA8)
+PINK_SOFT = RGBColor(0xFB, 0xE9, 0xF1)
+BLUE = RGBColor(0x7F, 0xA8, 0xC9)
+GREEN = RGBColor(0x8F, 0xBF, 0x9F)
+ORANGE = RGBColor(0xE0, 0xA4, 0x58)
+PURPLE = RGBColor(0xA5, 0x8F, 0xD6)
+GRAY = RGBColor(0x8A, 0x85, 0x7D)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+PASTELS = [BLUE, GREEN, ORANGE, PURPLE, PINK]
+
+LATIN = "Patrick Hand"
+EA = "ZCOOL KuaiLe"
+
+
+def set_font(run, size, color=BLACK, bold=False, latin=LATIN):
+    f = run.font
+    f.size = Pt(size)
+    f.bold = bold
+    f.color.rgb = color
+    f.name = latin
+    rPr = run._r.get_or_add_rPr()
+    ea = rPr.find(qn('a:ea'))
+    if ea is None:
+        ea = rPr.makeelement(qn('a:ea'), {})
+        rPr.append(ea)
+    ea.set('typeface', EA)
+
+
+def new_deck(watermark="@krypton"):
+    """Return (prs, slide_factory). slide_factory(footer=None) adds a slide."""
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+    blank = prs.slide_layouts[6]
+
+    def slide_new(footer=None):
+        s = prs.slides.add_slide(blank)
+        s.background.fill.solid()
+        s.background.fill.fore_color.rgb = CREAM
+        tb = s.shapes.add_textbox(Inches(11.55), Inches(7.02), Inches(1.5), Inches(0.4))
+        p = tb.text_frame.paragraphs[0]
+        p.alignment = PP_ALIGN.RIGHT
+        r = p.add_run(); r.text = watermark
+        set_font(r, 13, PINK)
+        if footer:
+            tb = s.shapes.add_textbox(Inches(0.75), Inches(6.95), Inches(10.5), Inches(0.4))
+            p = tb.text_frame.paragraphs[0]
+            r = p.add_run(); r.text = footer
+            set_font(r, 13, GRAY)
+        return s
+
+    return prs, slide_new
+
+
+def text(s, x, y, w, h, txt, size, color=BLACK, align=PP_ALIGN.LEFT,
+         anchor=MSO_ANCHOR.TOP, latin=LATIN):
+    tb = s.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = anchor
+    for i, line in enumerate(txt.split("\n")):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        r = p.add_run(); r.text = line
+        set_font(r, size, color, latin=latin)
+    return tb
+
+
+def title(s, txt, y=0.55, size=43, latin=LATIN):
+    return text(s, 0.75, y, 11.8, 1.1, txt, size, BLACK, latin=latin)
+
+
+def rrect(s, x, y, w, h, line, fill=WHITE, lw=2.0, radius=0.12):
+    sh = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE,
+                            Inches(x), Inches(y), Inches(w), Inches(h))
+    try:
+        sh.adjustments[0] = radius
+    except Exception:
+        pass
+    if fill is None:
+        sh.fill.background()
+    else:
+        sh.fill.solid(); sh.fill.fore_color.rgb = fill
+    sh.line.color.rgb = line; sh.line.width = Pt(lw)
+    sh.shadow.inherit = False
+    return sh
+
+
+def box_text(sh, txt, size, color=BLACK, align=PP_ALIGN.CENTER, latin=LATIN):
+    tf = sh.text_frame
+    tf.word_wrap = True
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    for i, line in enumerate(txt.split("\n")):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align
+        r = p.add_run(); r.text = line
+        set_font(r, size, color, latin=latin)
+
+
+def arrow_down(s, cx, y, color=BLACK):
+    text(s, cx - 0.3, y, 0.6, 0.5, "↓", 26, color, PP_ALIGN.CENTER)

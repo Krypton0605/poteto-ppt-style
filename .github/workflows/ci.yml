@@ -1,0 +1,35 @@
+name: smoke
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install python-pptx (unpinned, on purpose)
+        run: pip install python-pptx
+      - name: Byte-compile the scripts
+        run: python -m py_compile scripts/pptx_helpers.py scripts/example_deck.py
+      - name: Build the smoke deck
+        run: python scripts/example_deck.py
+      - name: Check the smoke deck
+        run: |
+          python - <<'EOF'
+          from pptx import Presentation
+
+          prs = Presentation("scripts/example-deck.pptx")
+          slides = list(prs.slides)
+          assert len(slides) == 2, f"expected 2 slides, got {len(slides)}"
+          for s in slides:
+              rgb = s.background.fill.fore_color.rgb
+              assert str(rgb) == "FEFCF4", f"background is {rgb}, not cream FEFCF4"
+              texts = [sh.text_frame.text for sh in s.shapes if sh.has_text_frame]
+              assert any("@yourname" in t for t in texts), "watermark missing"
+          print("smoke deck ok: 2 slides, cream background, watermark present")
+          EOF

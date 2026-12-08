@@ -30,6 +30,8 @@
 
 ## Build the deck
 
+- Lay out the cover slide with text on the left and the visual on the right: the big title and a pink subtitle under it, left-aligned on the left half, and one diagram, illustration or mascot-style graphic occupying roughly the right 40 percent of the slide. Never center the cover title, place text over the image, or use a full-bleed picture on the cover.
+
 - Start from the source material the user gave and extract the claims first, then turn each claim into one slide with its title written as the conclusion.
 
 - Draw diagrams with rounded rectangles, thin pastel outlines and simple arrows, and redraw charts in the same hand style with no gridlines, no filled bars and numbers labeled directly beside the marks. Use the bar_chart and line_chart helpers for bar and line data instead of python-pptx's built-in chart types, which cannot match the hand style.
